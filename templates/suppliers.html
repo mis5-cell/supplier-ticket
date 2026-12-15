@@ -2,5 +2,5 @@
 <div class="top"><div><h1>Suppliers</h1><div class="sub">{{ rows|length }} on the list</div></div></div>
 <form class="card" method="post"><h2>Add a supplier</h2><div class="grid" style="align-items:end"><div><label>Supplier name</label><input name="name" required></div>
 <div><label>Contact (optional)</label><input name="contact"></div><div><button>Add supplier</button></div></div></form>
-<div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Name</th><th>Contact</th></tr></thead><tbody>{% for s in rows %}<tr><td><b>{{ s.name }}</b></td><td>{{ s.contact or '-' }}</td></tr>{% else %}<tr><td colspan="2" class="empty">No suppliers yet.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Name</th><th>Contact</th></tr></thead><tbody>{% for s in rows %}<tr><td><a href="{{ url_for('supplier_detail', sid=s.id) }}"><b>{{ s.name }}</b></a></td><td>{{ s.contact or '-' }}</td></tr>{% else %}<tr><td colspan="2" class="empty">No suppliers yet.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

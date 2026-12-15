@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block body %}
+<div class="top"><div><a href="{{ url_for('dashboard') }}" class="mut">&larr; Dashboard</a><h1 style="margin-top:4px">{{ s.name }}</h1>{% if s.contact %}<div class="sub">Contact: {{ s.contact }}</div>{% endif %}</div>
+<a class="btn" href="{{ url_for('new_ticket') }}">+ Log an issue</a></div>
+<div class="mets">
+<div class="met"><span>Total tickets</span><b>{{ stats.total }}</b></div>
+<div class="met a"><span>Open</span><b>{{ stats.open }}</b></div>
+<div class="met r"><span>Overdue</span><b>{{ stats.overdue }}</b></div>
+<div class="met g"><span>Closed</span><b>{{ stats.closed }}</b></div>
+<div class="met"><span>Avg days to close</span><b>{{ stats.avg }}</b></div></div>
+
+{% macro full(t) %}
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+<div><a href="{{ url_for('ticket', tid=t.id) }}"><b style="font-size:16px">{{ t.code }}</b></a> <span class="chip gry">{{ t.category }}</span></div>
+<div>{% include "_badge.html" %}</div></div>
+<div class="kv">
+<div><small>Priority</small>{% include "_prio.html" %}</div>
+<div><small>PO or GRN</small>{{ t.ref or '-' }}</div>
+<div><small>Owner</small>{{ t.owner.name }}</div>
+<div><small>Raised</small>{{ t.raised_on.strftime('%d %b %Y') }} by {{ t.raised_by.name }}</div>
+<div><small>Target date</small><b>{{ t.due_on.strftime('%d %b %Y') }}</b></div>
+<div><small>Status</small>{{ t.status }}</div></div>
+<div style="border-top:1px solid var(--line);padding-top:12px;font-size:15px">{{ t.description }}</div>
+{% if t.is_closed %}<div class="closedbox" style="margin-top:12px"><b>Closed on {{ t.closed_on.strftime('%d %b %Y') }}</b> after {{ t.days_to_close }} days<br>Root cause: {{ t.root_cause }}<br>Action taken: {{ t.action_taken }}</div>{% endif %}
+<div class="tl" style="margin-top:16px">
+{% for e in t.events %}<div class="e"><div class="mut">{{ e.at.strftime('%d %b, %H:%M') }} · {{ e.who }}</div>{{ e.text }}</div>{% endfor %}</div>
+<a class="btn btn2" href="{{ url_for('ticket', tid=t.id) }}">Open ticket</a>
+</div>
+{% endmacro %}
+
+<h2>Open tickets ({{ opened|length }})</h2>
+{% for t in opened %}{{ full(t) }}{% else %}<div class="card empty">No open tickets for this supplier.</div>{% endfor %}
+<h2 style="margin-top:22px">Closed tickets ({{ closed|length }})</h2>
+{% for t in closed %}{{ full(t) }}{% else %}<div class="card empty">No closed tickets yet.</div>{% endfor %}
+{% endblock %}

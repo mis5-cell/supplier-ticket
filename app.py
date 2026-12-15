@@ -378,6 +378,19 @@ def register(app):
             return redirect(url_for("suppliers"))
         return render_template("suppliers.html", rows=Supplier.query.order_by(Supplier.name).all())
 
+    @app.route("/suppliers/<int:sid>")
+    @login_required()
+    def supplier_detail(sid):
+        s = db.session.get(Supplier, sid) or abort(404)
+        ts = Ticket.query.filter_by(supplier_id=sid).all()
+        opened = sorted([t for t in ts if not t.is_closed], key=lambda t: t.due_on)
+        closed = sorted([t for t in ts if t.is_closed], key=lambda t: t.closed_on, reverse=True)
+        done = [t.days_to_close for t in closed]
+        stats = dict(total=len(ts), open=len(opened),
+                     overdue=len([t for t in opened if t.overdue_days]), closed=len(closed),
+                     avg=round(sum(done) / len(done)) if done else "-")
+        return render_template("supplier.html", s=s, opened=opened, closed=closed, stats=stats)
+
     @app.route("/users", methods=["GET", "POST"])
     @login_required(admin=True)
     def users():
@@ -473,7 +486,7 @@ def scorecard():
     for s in Supplier.query.order_by(Supplier.name).all():
         ts = Ticket.query.filter_by(supplier_id=s.id).all()
         done = [t.days_to_close for t in ts if t.is_closed]
-        rows.append(dict(name=s.name, total=len(ts),
+        rows.append(dict(id=s.id, name=s.name, total=len(ts),
                          open=len([t for t in ts if not t.is_closed]),
                          overdue=len([t for t in ts if t.overdue_days]),
                          avg=round(sum(done) / len(done)) if done else ""))

@@ -139,3 +139,16 @@ def test_owner_can_later_get_a_login(c):
     c.post("/users", data={"name": "ravi", "password": "secret1"})
     c.get("/logout")
     assert c.post("/login", data={"name": "Ravi", "password": "secret1"}).status_code == 302
+
+
+def test_supplier_page_shows_everything(c):
+    new(c, description="Rust on coils", ref="PO-77")
+    c.post("/tickets/1/close", data={"root_cause": "Bad storage", "action_taken": "Replaced", "closed_on": d(0)})
+    new(c, description="Second issue open")
+    r = c.get("/suppliers/1")
+    h = r.get_data(as_text=True)
+    assert r.status_code == 200
+    for x in ["Shree Metals", "Rust on coils", "PO-77", "Bad storage", "Replaced", "Second issue open", "Logged."]:
+        assert x in h, x
+    assert 'href="/suppliers/1"' in c.get("/").get_data(as_text=True)
+    assert c.get("/suppliers/99").status_code == 404

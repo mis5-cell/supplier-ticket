@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block body %}
-<div class="top"><div><a href="{{ url_for('tickets') }}" class="mut">&larr; All tickets</a><h1 style="margin-top:4px">{{ t.code }} · {{ t.supplier.name }}</h1></div><div>{% include "_badge.html" %}</div></div>
+<div class="top"><div><a href="{{ url_for('tickets') }}" class="mut">&larr; All tickets</a><h1 style="margin-top:4px">{{ t.code }} · <a href="{{ url_for('supplier_detail', sid=t.supplier_id) }}">{{ t.supplier.name }}</a></h1></div><div>{% include "_badge.html" %}</div></div>
 <div class="card">
 <div class="kv">
 <div><small>Category</small>{{ t.category }}</div><div><small>Priority</small>{% include "_prio.html" %}</div>
