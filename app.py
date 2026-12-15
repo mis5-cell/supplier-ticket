@@ -137,6 +137,19 @@ def owner_for(name):
     return u
 
 
+def split_points(text):
+    """Break an issue description into one point per line: new lines, or inline 1) 2) / 1. 2. numbering."""
+    import re
+    out = []
+    for line in (text or "").replace("\r", "").split("\n"):
+        line = line.strip()
+        if not line:
+            continue
+        parts = re.split(r"(?:(?<=\s)|^)(?=\d{1,2}[\)\.]\s)", line)
+        out.extend(p.strip() for p in parts if p.strip())
+    return out
+
+
 def parse_date(s):
     try:
         return datetime.strptime(s, "%Y-%m-%d").date()
@@ -179,6 +192,8 @@ def open_tickets():
 
 
 def register(app):
+    app.add_template_filter(split_points, "points")
+
     @app.context_processor
     def inject():
         return dict(today=date.today(), CATEGORIES=CATEGORIES,

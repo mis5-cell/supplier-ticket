@@ -20,7 +20,7 @@
 <div><small>Raised</small>{{ t.raised_on.strftime('%d %b %Y') }} by {{ t.raised_by.name }}</div>
 <div><small>Target date</small><b>{{ t.due_on.strftime('%d %b %Y') }}</b></div>
 <div><small>Status</small>{{ t.status }}</div></div>
-<div style="border-top:1px solid var(--line);padding-top:12px;font-size:15px">{{ t.description }}</div>
+<div style="border-top:1px solid var(--line);padding-top:12px;font-size:15px" class="points">{% for p in t.description|points %}<p>{{ p }}</p>{% endfor %}</div>
 {% if t.is_closed %}<div class="closedbox" style="margin-top:12px"><b>Closed on {{ t.closed_on.strftime('%d %b %Y') }}</b> after {{ t.days_to_close }} days<br>Root cause: {{ t.root_cause }}<br>Action taken: {{ t.action_taken }}</div>{% endif %}
 <div class="tl" style="margin-top:16px">
 {% for e in t.events %}<div class="e"><div class="mut">{{ e.at.strftime('%d %b, %H:%M') }} · {{ e.who }}</div>{{ e.text }}</div>{% endfor %}</div>

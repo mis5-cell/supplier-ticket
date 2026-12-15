@@ -6,7 +6,7 @@
 <div><small>PO or GRN</small>{{ t.ref or '-' }}</div><div><small>Owner</small>{{ t.owner.name }}</div>
 <div><small>Raised</small>{{ t.raised_on.strftime('%d %b %Y') }} by {{ t.raised_by.name }}</div>
 <div><small>Target date</small><b>{{ t.due_on.strftime('%d %b %Y') }}</b></div></div>
-<div style="font-size:15.5px;padding-top:4px;border-top:1px solid var(--line);padding-top:14px">{{ t.description }}</div>
+<div style="font-size:15.5px;border-top:1px solid var(--line);padding-top:14px" class="points">{% for p in t.description|points %}<p>{{ p }}</p>{% endfor %}</div>
 {% if t.is_closed %}<div class="closedbox" style="margin-top:14px"><b>Closed on {{ t.closed_on.strftime('%d %b %Y') }}</b> after {{ t.days_to_close }} days<br>Root cause: {{ t.root_cause }}<br>Action taken: {{ t.action_taken }}</div>{% endif %}</div>
 <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px" class="two">
 <div>

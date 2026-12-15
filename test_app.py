@@ -152,3 +152,20 @@ def test_supplier_page_shows_everything(c):
         assert x in h, x
     assert 'href="/suppliers/1"' in c.get("/").get_data(as_text=True)
     assert c.get("/suppliers/99").status_code == 404
+
+
+def test_points_split_one_per_line():
+    from app import split_points
+    s = "1) Bill is already paid but they say pending 2) Invoice sent but no LR and receiving"
+    assert split_points(s) == ["1) Bill is already paid but they say pending",
+                               "2) Invoice sent but no LR and receiving"]
+    assert split_points("first\r\n\r\nsecond") == ["first", "second"]
+    assert split_points("Rs 12,400 short, 2 coils rusted") == ["Rs 12,400 short, 2 coils rusted"]
+    assert split_points("") == []
+
+
+def test_ticket_page_lists_points(c):
+    new(c, description="1) Paid already 2) No LR sent")
+    h = c.get("/tickets/1").get_data(as_text=True)
+    assert "<p>1) Paid already</p>" in h and "<p>2) No LR sent</p>" in h
+    assert "more points" in c.get("/tickets").get_data(as_text=True)
