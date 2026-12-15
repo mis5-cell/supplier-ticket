@@ -236,8 +236,9 @@ def register(app):
             f = request.form
             due = parse_date(f.get("due_on"))
             err = None
-            if not f.get("supplier_id"):
-                err = "Choose a supplier."
+            sname = " ".join(f.get("supplier", "").split())
+            if not sname:
+                err = "Type the supplier name."
             elif not f.get("description", "").strip():
                 err = "Describe the issue."
             elif not f.get("owner_id"):
@@ -252,7 +253,12 @@ def register(app):
                 flash(err, "err")
                 return render_template("new.html", suppliers=suppliers, users=users,
                                        priorities=PRIORITIES, f=f), 400
-            t = Ticket(supplier_id=int(f["supplier_id"]), owner_id=int(f["owner_id"]),
+            sup = Supplier.query.filter(db.func.lower(Supplier.name) == sname.lower()).first()
+            if not sup:
+                sup = Supplier(name=sname)
+                db.session.add(sup)
+                db.session.flush()
+            t = Ticket(supplier_id=sup.id, owner_id=int(f["owner_id"]),
                        raised_by_id=session["user_id"], category=f["category"],
                        priority=f.get("priority", "Medium"), ref=f.get("ref", "").strip(),
                        description=f["description"].strip(), raised_on=date.today(),

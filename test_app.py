@@ -24,7 +24,7 @@ def d(n):
 
 
 def new(c, **kw):
-    data = dict(supplier_id="1", owner_id="1", category="Quality", priority="High",
+    data = dict(supplier="Shree Metals", owner_id="1", category="Quality", priority="High",
                 ref="PO-1", description="Rust on coils", due_on=d(5))
     data.update(kw)
     return c.post("/tickets/new", data=data)
@@ -105,3 +105,14 @@ def test_reminder_key_and_once_a_day(c):
     assert c.get("/cron/reminders").status_code == 403
     assert c.get("/cron/reminders?key=k").status_code == 200
     assert c.get("/cron/reminders?key=k").get_data(as_text=True) == "already sent today"
+
+
+def test_supplier_is_free_text(c):
+    new(c, supplier="  New  Vendor Co ")
+    new(c, supplier="new vendor co")
+    new(c, supplier="shree metals")
+    assert new(c, supplier="").status_code == 400
+    with c.app.app_context():
+        names = sorted(s.name for s in Supplier.query.all())
+        assert names == ["New Vendor Co", "Shree Metals"]
+        assert Ticket.query.count() == 3
