@@ -19,8 +19,9 @@ def make_app(config=None):
     app = Flask(__name__)
     here = os.path.dirname(os.path.abspath(__file__))
     db_url = os.environ.get("DATABASE_URL") or "sqlite:///" + os.path.join(here, "tickets.db").replace("\\", "/")
-    if db_url.startswith("postgres://"):
-        db_url = db_url.replace("postgres://", "postgresql://", 1)
+    for prefix in ("postgres://", "postgresql://"):
+        if db_url.startswith(prefix):
+            db_url = "postgresql+psycopg://" + db_url[len(prefix):]
     app.config.update(
         SQLALCHEMY_DATABASE_URI=db_url,
         SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
