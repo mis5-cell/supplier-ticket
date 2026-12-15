@@ -8,5 +8,6 @@
 <div><label>Priority</label><select name="priority">{% for p in priorities %}<option {{ 'selected' if (f.get('priority') or 'Medium')==p }}>{{p}}</option>{% endfor %}</select></div>
 <div><label>Target close date</label><input type="date" name="due_on" min="{{ today }}" value="{{ f.get('due_on','') }}" required></div></div>
 <label>What went wrong <span class="mut" style="font-weight:400">(one point per line)</span></label><textarea name="description" rows="4" required placeholder="Write each point on a new line, or number them 1) 2) 3)">{{ f.get('description','') }}</textarea>
-<p style="margin-top:16px;display:flex;gap:10px"><button>Log ticket</button><a class="btn btn2" href="{{ url_for('tickets') }}">Cancel</a></p></form>
+<p style="margin-top:16px;display:flex;gap:10px"><button id="go">Log ticket</button><a class="btn btn2" href="{{ url_for('tickets') }}">Cancel</a></p></form>
+<script>document.querySelector("form.card").addEventListener("submit",function(){var b=document.getElementById("go");b.disabled=true;b.textContent="Saving...";});</script>
 {% endblock %}

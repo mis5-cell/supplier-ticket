@@ -27,6 +27,7 @@
 <div><label>Closed date</label><input type="date" name="closed_on" value="{{ today }}" max="{{ today }}" required></div></div>
 <p><button class="btnr">Close ticket</button></p></form></div>
 {% endif %}</div>
+{% if session.is_admin %}<form method="post" action="{{ url_for('delete_ticket', tid=t.id) }}" onsubmit="return confirm('Delete {{ t.code }} for good? This cannot be undone.')" style="margin-bottom:12px"><button class="btn2" style="color:#b42318">Delete this ticket</button></form>{% endif %}
 <div class="card" style="align-self:start"><h2>History</h2><div class="tl">
 {% for e in t.events %}<div class="e"><div class="mut">{{ e.at.strftime('%d %b, %H:%M') }} · {{ e.who }}</div>{{ e.text }}</div>{% endfor %}</div></div></div>
 <style>@media(max-width:900px){.two{grid-template-columns:1fr!important}}</style>

@@ -24,7 +24,7 @@
 {% if t.is_closed %}<div class="closedbox" style="margin-top:12px"><b>Closed on {{ t.closed_on.strftime('%d %b %Y') }}</b> after {{ t.days_to_close }} days<br>Root cause: {{ t.root_cause }}<br>Action taken: {{ t.action_taken }}</div>{% endif %}
 <div class="tl" style="margin-top:16px">
 {% for e in t.events %}<div class="e"><div class="mut">{{ e.at.strftime('%d %b, %H:%M') }} · {{ e.who }}</div>{{ e.text }}</div>{% endfor %}</div>
-<a class="btn btn2" href="{{ url_for('ticket', tid=t.id) }}">Open ticket</a>
+<a class="btn btn2" href="{{ url_for('ticket', tid=t.id) }}">Open ticket</a>{% if session.is_admin %} <form method="post" action="{{ url_for('delete_ticket', tid=t.id) }}" style="display:inline" onsubmit="return confirm('Delete {{ t.code }} for good? This cannot be undone.')"><button class="btn2" style="color:#b42318">Delete</button></form>{% endif %}
 </div>
 {% endmacro %}
 

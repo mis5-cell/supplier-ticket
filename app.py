@@ -285,7 +285,16 @@ def register(app):
                 sup = Supplier(name=sname)
                 db.session.add(sup)
                 db.session.flush()
-            t = Ticket(supplier_id=sup.id, owner_id=owner_for(f["owner"]).id,
+            owner = owner_for(f["owner"])
+            desc = f["description"].strip()
+            for old in Ticket.query.filter_by(supplier_id=sup.id, owner_id=owner.id,
+                                              raised_by_id=session["user_id"], due_on=due,
+                                              description=desc).all():
+                if old.events and (datetime.now() - old.events[0].at).total_seconds() < 300:
+                    db.session.commit()
+                    flash("This issue was just logged as %s. No second copy was made." % old.code, "ok")
+                    return redirect(url_for("ticket", tid=old.id))
+            t = Ticket(supplier_id=sup.id, owner_id=owner.id,
                        raised_by_id=session["user_id"], category=f["category"],
                        priority=f.get("priority", "Medium"), ref=f.get("ref", "").strip(),
                        description=f["description"].strip(), raised_on=date.today(),
@@ -392,6 +401,16 @@ def register(app):
                 flash("Supplier added.", "ok")
             return redirect(url_for("suppliers"))
         return render_template("suppliers.html", rows=Supplier.query.order_by(Supplier.name).all())
+
+    @app.route("/tickets/<int:tid>/delete", methods=["POST"])
+    @login_required(admin=True)
+    def delete_ticket(tid):
+        t = db.session.get(Ticket, tid) or abort(404)
+        code, sid = t.code, t.supplier_id
+        db.session.delete(t)
+        db.session.commit()
+        flash("Ticket %s deleted." % code, "ok")
+        return redirect(url_for("supplier_detail", sid=sid))
 
     @app.route("/suppliers/<int:sid>")
     @login_required()

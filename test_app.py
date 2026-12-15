@@ -108,9 +108,9 @@ def test_reminder_key_and_once_a_day(c):
 
 
 def test_supplier_is_free_text(c):
-    new(c, supplier="  New  Vendor Co ")
-    new(c, supplier="new vendor co")
-    new(c, supplier="shree metals")
+    new(c, supplier="  New  Vendor Co ", description="a")
+    new(c, supplier="new vendor co", description="b")
+    new(c, supplier="shree metals", description="c")
     assert new(c, supplier="").status_code == 400
     with c.app.app_context():
         names = sorted(s.name for s in Supplier.query.all())
@@ -119,8 +119,8 @@ def test_supplier_is_free_text(c):
 
 
 def test_owner_is_free_text(c):
-    new(c, owner="  Ravi   Patil ")
-    new(c, owner="ravi patil")
+    new(c, owner="  Ravi   Patil ", description="a")
+    new(c, owner="ravi patil", description="b")
     assert new(c, owner="").status_code == 400
     with c.app.app_context():
         ravi = User.query.filter(User.name == "Ravi Patil").all()
@@ -169,3 +169,28 @@ def test_ticket_page_lists_points(c):
     h = c.get("/tickets/1").get_data(as_text=True)
     assert "<p>1) Paid already</p>" in h and "<p>2) No LR sent</p>" in h
     assert "more points" in c.get("/tickets").get_data(as_text=True)
+
+
+def test_double_submit_makes_one_ticket(c):
+    r1 = new(c, description="Bills unpaid")
+    r2 = new(c, description="Bills unpaid")
+    assert r1.status_code == 302 and r2.status_code == 302 and r1.location == r2.location
+    with c.app.app_context():
+        assert Ticket.query.count() == 1
+    new(c, description="A different issue")
+    with c.app.app_context():
+        assert Ticket.query.count() == 2
+
+
+def test_admin_can_delete_ticket_user_cannot(c):
+    new(c)
+    new(c, description="other")
+    assert c.post("/tickets/2/delete").status_code == 302
+    with c.app.app_context():
+        assert Ticket.query.count() == 1
+    c.post("/users", data={"name": "ravi", "password": "secret1"})
+    c.get("/logout")
+    c.post("/login", data={"name": "ravi", "password": "secret1"})
+    assert c.post("/tickets/1/delete").status_code == 403
+    with c.app.app_context():
+        assert Ticket.query.count() == 1
