@@ -4,7 +4,7 @@
 <div><label>Supplier</label><input name="supplier" list="sups" required autocomplete="off" placeholder="Type supplier name" value="{{ f.get('supplier','') }}"><datalist id="sups">{% for s in suppliers %}<option value="{{ s.name }}">{% endfor %}</datalist></div>
 <div><label>Category</label><select name="category">{% for c in CATEGORIES %}<option {{ 'selected' if f.get('category')==c }}>{{c}}</option>{% endfor %}</select></div>
 <div><label>PO or GRN ref</label><input name="ref" value="{{ f.get('ref','') }}" placeholder="PO-4471"></div>
-<div><label>Owner</label><select name="owner_id" required>{% for u in users %}<option value="{{u.id}}" {{ 'selected' if f.get('owner_id')==u.id|string }}>{{u.name}}</option>{% endfor %}</select></div>
+<div><label>Owner</label><input name="owner" list="owners" required autocomplete="off" placeholder="Type owner name" value="{{ f.get('owner','') }}"><datalist id="owners">{% for u in users %}<option value="{{ u.name }}">{% endfor %}</datalist></div>
 <div><label>Priority</label><select name="priority">{% for p in priorities %}<option {{ 'selected' if (f.get('priority') or 'Medium')==p }}>{{p}}</option>{% endfor %}</select></div>
 <div><label>Target close date</label><input type="date" name="due_on" min="{{ today }}" value="{{ f.get('due_on','') }}" required></div></div>
 <label>What went wrong</label><textarea name="description" rows="4" required placeholder="Wire rod received with rust patches, 2 coils">{{ f.get('description','') }}</textarea>

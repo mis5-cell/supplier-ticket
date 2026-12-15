@@ -125,6 +125,18 @@ def log(ticket, text):
     db.session.add(Event(ticket=ticket, who=session.get("user_name", "system"), text=text))
 
 
+def owner_for(name):
+    """Find a person by typed name (any case) or add them as an owner-only contact who cannot log in."""
+    name = " ".join((name or "").split())
+    u = User.query.filter(db.func.lower(User.name) == name.lower()).first()
+    if not u:
+        u = User(name=name, password_hash=generate_password_hash(os.urandom(16).hex()),
+                 active=False)
+        db.session.add(u)
+        db.session.flush()
+    return u
+
+
 def parse_date(s):
     try:
         return datetime.strptime(s, "%Y-%m-%d").date()
@@ -225,13 +237,13 @@ def register(app):
             rows = [t for t in rows if t.overdue_days]
         return render_template("tickets.html", rows=rows, f=f,
                                suppliers=Supplier.query.order_by(Supplier.name).all(),
-                               users=User.query.filter_by(active=True).all())
+                               users=User.query.order_by(User.name).all())
 
     @app.route("/tickets/new", methods=["GET", "POST"])
     @login_required()
     def new_ticket():
         suppliers = Supplier.query.filter_by(active=True).order_by(Supplier.name).all()
-        users = User.query.filter_by(active=True).all()
+        users = User.query.order_by(User.name).all()
         if request.method == "POST":
             f = request.form
             due = parse_date(f.get("due_on"))
@@ -241,8 +253,8 @@ def register(app):
                 err = "Type the supplier name."
             elif not f.get("description", "").strip():
                 err = "Describe the issue."
-            elif not f.get("owner_id"):
-                err = "Choose an owner."
+            elif not f.get("owner", "").strip():
+                err = "Type the owner's name."
             elif f.get("category") not in CATEGORIES:
                 err = "Choose a category."
             elif not due:
@@ -258,7 +270,7 @@ def register(app):
                 sup = Supplier(name=sname)
                 db.session.add(sup)
                 db.session.flush()
-            t = Ticket(supplier_id=sup.id, owner_id=int(f["owner_id"]),
+            t = Ticket(supplier_id=sup.id, owner_id=owner_for(f["owner"]).id,
                        raised_by_id=session["user_id"], category=f["category"],
                        priority=f.get("priority", "Medium"), ref=f.get("ref", "").strip(),
                        description=f["description"].strip(), raised_on=date.today(),
@@ -277,7 +289,7 @@ def register(app):
     def ticket(tid):
         t = db.session.get(Ticket, tid) or abort(404)
         return render_template("ticket.html", t=t, statuses=OPEN_STATUSES,
-                               users=User.query.filter_by(active=True).all())
+                               users=User.query.order_by(User.name).all())
 
     @app.route("/tickets/<int:tid>/status", methods=["POST"])
     @login_required()
@@ -299,7 +311,10 @@ def register(app):
     @login_required()
     def set_owner(tid):
         t = db.session.get(Ticket, tid) or abort(404)
-        u = db.session.get(User, int(request.form.get("owner_id", 0))) or abort(400)
+        if not request.form.get("owner", "").strip():
+            flash("Type the new owner's name.", "err")
+            return redirect(url_for("ticket", tid=tid))
+        u = owner_for(request.form["owner"])
         if not t.is_closed and u.id != t.owner_id:
             log(t, "Owner %s to %s." % (t.owner.name, u.name))
             t.owner_id = u.id
@@ -371,8 +386,15 @@ def register(app):
             pw = request.form.get("password", "")
             if not name or len(pw) < 6:
                 flash("Enter a name and a password of 6 or more characters.", "err")
-            elif User.query.filter_by(name=name).first():
+            elif User.query.filter(db.func.lower(User.name) == name.lower(), User.active.is_(True)).first():
                 flash("That user already exists.", "err")
+            elif User.query.filter(db.func.lower(User.name) == name.lower()).first():
+                u = User.query.filter(db.func.lower(User.name) == name.lower()).first()
+                u.active, u.email = True, request.form.get("email", "").strip()
+                u.password_hash = generate_password_hash(pw)
+                u.is_admin = bool(request.form.get("is_admin"))
+                db.session.commit()
+                flash("Login created for an existing owner name.", "ok")
             else:
                 db.session.add(User(name=name, email=request.form.get("email", "").strip(),
                                     password_hash=generate_password_hash(pw),

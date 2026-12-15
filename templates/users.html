@@ -4,5 +4,5 @@
 <div><label>Email</label><input type="email" name="email"></div>
 <div><label>Password (6+ characters)</label><input type="password" name="password" required></div>
 <div><label><input type="checkbox" name="is_admin" style="width:auto;margin-right:6px">Admin</label></div><div><button>Add user</button></div></div></form>
-<div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>{% for u in rows %}<tr><td><b>{{ u.name }}</b></td><td>{{ u.email or '-' }}</td><td><span class="chip {{ 'blu' if u.is_admin else 'gry' }}">{{ 'Admin' if u.is_admin else 'User' }}</span></td></tr>{% endfor %}</tbody></table></div>
+<div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>{% for u in rows %}<tr><td><b>{{ u.name }}</b></td><td>{{ u.email or '-' }}</td><td><span class="chip {{ 'blu' if u.is_admin else 'gry' }}">{{ 'Owner name only' if not u.active else ('Admin' if u.is_admin else 'User') }}</span></td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

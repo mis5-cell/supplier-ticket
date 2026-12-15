@@ -24,7 +24,7 @@ def d(n):
 
 
 def new(c, **kw):
-    data = dict(supplier="Shree Metals", owner_id="1", category="Quality", priority="High",
+    data = dict(supplier="Shree Metals", owner="admin", category="Quality", priority="High",
                 ref="PO-1", description="Rust on coils", due_on=d(5))
     data.update(kw)
     return c.post("/tickets/new", data=data)
@@ -116,3 +116,26 @@ def test_supplier_is_free_text(c):
         names = sorted(s.name for s in Supplier.query.all())
         assert names == ["New Vendor Co", "Shree Metals"]
         assert Ticket.query.count() == 3
+
+
+def test_owner_is_free_text(c):
+    new(c, owner="  Ravi   Patil ")
+    new(c, owner="ravi patil")
+    assert new(c, owner="").status_code == 400
+    with c.app.app_context():
+        ravi = User.query.filter(User.name == "Ravi Patil").all()
+        assert len(ravi) == 1 and ravi[0].active is False
+        assert Ticket.query.filter_by(owner_id=ravi[0].id).count() == 2
+    c.post("/tickets/1/owner", data={"owner": "Sneha"})
+    with c.app.app_context():
+        assert db.session.get(Ticket, 1).owner.name == "Sneha"
+    c.get("/logout")
+    r = c.post("/login", data={"name": "Sneha", "password": "x"})
+    assert r.status_code == 200 and b"Wrong name" in r.data
+
+
+def test_owner_can_later_get_a_login(c):
+    new(c, owner="Ravi")
+    c.post("/users", data={"name": "ravi", "password": "secret1"})
+    c.get("/logout")
+    assert c.post("/login", data={"name": "Ravi", "password": "secret1"}).status_code == 302

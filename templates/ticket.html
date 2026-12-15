@@ -15,7 +15,7 @@
 <form method="post" action="{{ url_for('set_status', tid=t.id) }}"><div class="grid">
 <div><label>Status</label><select name="status">{% for s in statuses %}<option {{ 'selected' if t.status==s }}>{{s}}</option>{% endfor %}</select></div>
 <div><label>Note (optional)</label><input name="note" placeholder="Called supplier, awaiting reply"></div></div><p><button>Save update</button></p></form>
-<form method="post" action="{{ url_for('set_owner', tid=t.id) }}" style="border-top:1px solid var(--line);padding-top:6px"><div class="grid"><div><label>Hand over to</label><select name="owner_id">{% for u in users %}<option value="{{u.id}}" {{ 'selected' if u.id==t.owner_id }}>{{u.name}}</option>{% endfor %}</select></div></div><p><button class="btn2">Change owner</button></p></form></div>
+<form method="post" action="{{ url_for('set_owner', tid=t.id) }}" style="border-top:1px solid var(--line);padding-top:6px"><div class="grid"><div><label>Hand over to</label><input name="owner" list="owners" required autocomplete="off" placeholder="Type owner name" value="{{ t.owner.name }}"><datalist id="owners">{% for u in users %}<option value="{{ u.name }}">{% endfor %}</datalist></div></div><p><button class="btn2">Change owner</button></p></form></div>
 <div class="card"><h2>Move target date</h2>
 <form method="post" action="{{ url_for('extend', tid=t.id) }}"><div class="grid">
 <div><label>New date</label><input type="date" name="due_on" min="{{ t.due_on }}" required></div>
