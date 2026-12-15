@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block body %}
+<div class="top"><div><h1>Dashboard</h1><div class="sub">{{ today.strftime('%A, %d %B %Y') }}</div></div><a class="btn" href="{{ url_for('new_ticket') }}">+ Log an issue</a></div>
+<div class="mets">
+<div class="met"><span>Open tickets</span><b>{{ n_open }}</b></div>
+<div class="met r"><span>Overdue</span><b>{{ n_over }}</b></div>
+<div class="met g"><span>Closed</span><b>{{ n_closed }}</b></div>
+<div class="met a"><span>Avg days to close</span><b>{{ avg }}</b></div></div>
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px" class="two">
+<div class="card"><h2>Overdue tickets</h2>
+{% if overdue %}<table><thead><tr><th>Ticket</th><th>Supplier and issue</th><th>Owner</th><th>Late by</th></tr></thead><tbody>
+{% for t in overdue %}<tr><td><a href="{{ url_for('ticket', tid=t.id) }}"><b>{{ t.code }}</b></a></td><td><b>{{ t.supplier.name }}</b><br><span class="mut">{{ t.description[:70] }}</span></td><td>{{ t.owner.name }}</td><td><span class="chip red">{{ t.overdue_days }} day{{ '' if t.overdue_days==1 else 's' }}</span></td></tr>{% endfor %}</tbody></table>
+{% else %}<div class="empty">Nothing overdue. Every open issue is within its target date.</div>{% endif %}</div>
+<div class="card"><h2>Overdue by owner</h2>
+{% for name, n in by_owner.items() %}<div class="bar"><span class="n">{{ name }}</span><span class="t"><i style="width:{{ (n / n_over * 100)|round }}%"></i></span><span class="v">{{ n }}</span></div>
+{% else %}<div class="empty">No overdue work.</div>{% endfor %}</div></div>
+<div class="card"><h2>Supplier scorecard</h2>
+<table><thead><tr><th>Supplier</th><th>Tickets</th><th>Open</th><th>Overdue</th><th>Avg days to close</th></tr></thead><tbody>
+{% for r in score %}<tr><td><b>{{ r.name }}</b></td><td>{{ r.total }}</td><td>{{ r.open }}</td><td>{% if r.overdue %}<span class="chip red">{{ r.overdue }}</span>{% else %}0{% endif %}</td><td>{{ r.avg if r.avg != '' else '-' }}</td></tr>
+{% else %}<tr><td colspan="5" class="empty">No suppliers yet. Add them under Suppliers.</td></tr>{% endfor %}</tbody></table></div>
+<style>@media(max-width:800px){.two{grid-template-columns:1fr!important}}</style>
+{% endblock %}

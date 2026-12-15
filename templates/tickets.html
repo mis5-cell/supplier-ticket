@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<div class="top"><div><h1>All tickets</h1><div class="sub">{{ rows|length }} shown</div></div><a class="btn" href="{{ url_for('new_ticket') }}">+ Log an issue</a></div>
+<div class="tabs" style="margin-bottom:12px">{% for k,v in [('open','Open'),('over','Overdue'),('closed','Closed'),('all','All')] %}<a class="{{ 'on' if f==k }}" href="{{ url_for('tickets', f=k, supplier=request.args.get('supplier'), owner=request.args.get('owner')) }}">{{v}}</a>{% endfor %}</div>
+<form class="card grid" method="get" style="align-items:end;padding:6px 18px 16px"><input type="hidden" name="f" value="{{ f }}">
+<div><label>Supplier</label><select name="supplier"><option value="">All suppliers</option>{% for s in suppliers %}<option value="{{s.id}}" {{ 'selected' if request.args.get('supplier')==s.id|string }}>{{s.name}}</option>{% endfor %}</select></div>
+<div><label>Owner</label><select name="owner"><option value="">All owners</option>{% for u in users %}<option value="{{u.id}}" {{ 'selected' if request.args.get('owner')==u.id|string }}>{{u.name}}</option>{% endfor %}</select></div>
+<div><button>Apply filters</button></div></form>
+<div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Ticket</th><th>Supplier and issue</th><th>Priority</th><th>Owner</th><th>Target</th><th>Status</th></tr></thead><tbody>
+{% for t in rows %}<tr><td><a href="{{ url_for('ticket', tid=t.id) }}"><b>{{ t.code }}</b></a></td>
+<td><b>{{ t.supplier.name }}</b> <span class="chip gry">{{ t.category }}</span><br><span class="mut">{{ t.description[:90] }}{{ ' · ' ~ t.ref if t.ref }}</span></td>
+<td>{% include "_prio.html" %}</td><td>{{ t.owner.name }}</td><td>{{ t.due_on.strftime('%d %b') }}</td><td>{% include "_badge.html" %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">No tickets match. Try another filter or log a new issue.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

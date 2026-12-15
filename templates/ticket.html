@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block body %}
+<div class="top"><div><a href="{{ url_for('tickets') }}" class="mut">&larr; All tickets</a><h1 style="margin-top:4px">{{ t.code }} · {{ t.supplier.name }}</h1></div><div>{% include "_badge.html" %}</div></div>
+<div class="card">
+<div class="kv">
+<div><small>Category</small>{{ t.category }}</div><div><small>Priority</small>{% include "_prio.html" %}</div>
+<div><small>PO or GRN</small>{{ t.ref or '-' }}</div><div><small>Owner</small>{{ t.owner.name }}</div>
+<div><small>Raised</small>{{ t.raised_on.strftime('%d %b %Y') }} by {{ t.raised_by.name }}</div>
+<div><small>Target date</small><b>{{ t.due_on.strftime('%d %b %Y') }}</b></div></div>
+<div style="font-size:15.5px;padding-top:4px;border-top:1px solid var(--line);padding-top:14px">{{ t.description }}</div>
+{% if t.is_closed %}<div class="closedbox" style="margin-top:14px"><b>Closed on {{ t.closed_on.strftime('%d %b %Y') }}</b> after {{ t.days_to_close }} days<br>Root cause: {{ t.root_cause }}<br>Action taken: {{ t.action_taken }}</div>{% endif %}</div>
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px" class="two">
+<div>
+{% if not t.is_closed %}
+<div class="card"><h2>Update status</h2>
+<form method="post" action="{{ url_for('set_status', tid=t.id) }}"><div class="grid">
+<div><label>Status</label><select name="status">{% for s in statuses %}<option {{ 'selected' if t.status==s }}>{{s}}</option>{% endfor %}</select></div>
+<div><label>Note (optional)</label><input name="note" placeholder="Called supplier, awaiting reply"></div></div><p><button>Save update</button></p></form>
+<form method="post" action="{{ url_for('set_owner', tid=t.id) }}" style="border-top:1px solid var(--line);padding-top:6px"><div class="grid"><div><label>Hand over to</label><select name="owner_id">{% for u in users %}<option value="{{u.id}}" {{ 'selected' if u.id==t.owner_id }}>{{u.name}}</option>{% endfor %}</select></div></div><p><button class="btn2">Change owner</button></p></form></div>
+<div class="card"><h2>Move target date</h2>
+<form method="post" action="{{ url_for('extend', tid=t.id) }}"><div class="grid">
+<div><label>New date</label><input type="date" name="due_on" min="{{ t.due_on }}" required></div>
+<div><label>Reason (required)</label><input name="reason" required placeholder="Supplier asked for more time"></div></div><p><button class="btn2">Move date</button></p></form></div>
+<div class="card" style="border-color:#a6e9c4"><h2>Close this ticket</h2>
+<form method="post" action="{{ url_for('close', tid=t.id) }}"><div class="grid">
+<div><label>Root cause (required)</label><input name="root_cause" required></div>
+<div><label>Action taken (required)</label><input name="action_taken" required></div>
+<div><label>Closed date</label><input type="date" name="closed_on" value="{{ today }}" max="{{ today }}" required></div></div>
+<p><button class="btnr">Close ticket</button></p></form></div>
+{% endif %}</div>
+<div class="card" style="align-self:start"><h2>History</h2><div class="tl">
+{% for e in t.events %}<div class="e"><div class="mut">{{ e.at.strftime('%d %b, %H:%M') }} · {{ e.who }}</div>{{ e.text }}</div>{% endfor %}</div></div></div>
+<style>@media(max-width:900px){.two{grid-template-columns:1fr!important}}</style>
+{% endblock %}

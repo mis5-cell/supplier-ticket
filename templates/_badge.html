@@ -1,0 +1,4 @@
+{% if t.is_closed %}<span class="chip grn">Closed</span>
+{% elif t.overdue_days %}<span class="chip red">Overdue {{ t.overdue_days }}d</span>
+{% elif t.days_left <= 2 %}<span class="chip amb">{{ t.status }} · due {{ 'today' if t.days_left==0 else 'in ' ~ t.days_left ~ 'd' }}</span>
+{% else %}<span class="chip blu">{{ t.status }} · {{ t.days_left }}d left</span>{% endif %}

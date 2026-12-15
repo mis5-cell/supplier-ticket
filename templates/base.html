@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplier tickets</title>
+<style>
+:root{--ink:#1c2430;--mut:#6b7280;--line:#e6e8ec;--bg:#f4f6f9;--card:#fff;--brand:#2f5be7;--brand-d:#2448c0;
+--red:#d92d20;--redbg:#fee4e2;--amb:#b54708;--ambbg:#fef0c7;--grn:#067647;--grnbg:#d1fadf;--blu:#175cd3;--blubg:#d1e9ff;--gry:#475467;--grybg:#eaecf0}
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;display:flex;min-height:100vh}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+aside{width:210px;background:#111827;color:#cbd5e1;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;flex-shrink:0}
+aside .logo{color:#fff;font-weight:700;font-size:16px;padding:4px 10px 16px;display:flex;align-items:center;gap:9px}
+aside .logo i{width:26px;height:26px;border-radius:7px;background:var(--brand);display:inline-block;position:relative}
+aside .logo i:after{content:"";position:absolute;left:7px;top:7px;width:12px;height:12px;border:2px solid #fff;border-radius:3px}
+aside a{color:#cbd5e1;padding:9px 12px;border-radius:8px;display:block;font-weight:500}
+aside a:hover{background:#1f2937;color:#fff;text-decoration:none}aside a.on{background:var(--brand);color:#fff}
+aside .sp{flex:1}aside .who{font-size:12px;padding:8px 12px;color:#94a3b8;border-top:1px solid #1f2937}
+.wrap{flex:1;min-width:0}
+main{max-width:1080px;margin:0 auto;padding:26px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.01em}h2{font-size:15px;margin:0 0 12px;font-weight:650}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.met{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-top:3px solid var(--brand);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.met b{font-size:30px;display:block;line-height:1.1;margin-top:4px}.met span{font-size:12.5px;color:var(--mut);font-weight:500}
+.met.r{border-top-color:var(--red)}.met.r b{color:var(--red)}.met.g{border-top-color:#12b76a}.met.a{border-top-color:#f79009}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11.5px;color:var(--mut);padding:9px 10px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em;font-weight:600;background:#fafbfc}
+td{padding:12px 10px;border-bottom:1px solid #f0f1f4;vertical-align:top}
+tbody tr:hover td{background:#fafbff}tr:last-child td{border-bottom:0}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,91,231,.15)}
+label{font-size:12.5px;color:#344054;display:block;margin:10px 0 4px;font-weight:600}
+button,.btn{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;display:inline-block}
+button:hover,.btn:hover{background:var(--brand-d);text-decoration:none}
+.btn2,button.btn2{background:#fff;color:#344054;border:1px solid #d0d5dd}.btn2:hover,button.btn2:hover{background:#f9fafb}
+.btnr{background:#12805c}.btnr:hover{background:#0d6648}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 16px}
+.chip{font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;font-weight:600;display:inline-block}
+.red{background:var(--redbg);color:var(--red)}.amb{background:var(--ambbg);color:var(--amb)}.grn{background:var(--grnbg);color:var(--grn)}.blu{background:var(--blubg);color:var(--blu)}.gry{background:var(--grybg);color:var(--gry)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.flash{padding:11px 16px;border-radius:10px;margin-bottom:16px;font-weight:500}.flash.err{background:var(--redbg);color:var(--red)}.flash.ok{background:var(--grnbg);color:var(--grn)}
+.empty{text-align:center;padding:30px 10px;color:var(--mut)}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}.bar .n{width:110px;font-size:13px}.bar .t{flex:1;background:var(--grybg);border-radius:999px;height:10px}.bar .t i{display:block;height:10px;border-radius:999px;background:var(--red)}.bar .v{width:24px;text-align:right;font-weight:600;font-size:13px}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:18px}.tl .e{position:relative;margin-bottom:14px}.tl .e:before{content:"";position:absolute;left:-25px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:14px}.kv small{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs a{padding:6px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#344054;font-weight:600;font-size:13px}.tabs a.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabs a:hover{text-decoration:none}
+.closedbox{background:var(--grnbg);border-radius:10px;padding:12px 16px;color:#054f31}
+@media(max-width:800px){body{display:block}aside{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:8px}aside .logo{padding:6px 8px}aside .sp,aside .who{display:none}main{padding:16px}}
+</style></head><body>
+{% if session.user_id %}
+<aside><div class="logo"><i></i>Supplier tickets</div>
+<a href="{{ url_for('dashboard') }}" class="{{ 'on' if request.endpoint=='dashboard' }}">Dashboard</a>
+<a href="{{ url_for('tickets') }}" class="{{ 'on' if request.endpoint in ('tickets','ticket') }}">All tickets</a>
+<a href="{{ url_for('new_ticket') }}" class="{{ 'on' if request.endpoint=='new_ticket' }}">Log an issue</a>
+{% if session.is_admin %}<a href="{{ url_for('suppliers') }}" class="{{ 'on' if request.endpoint=='suppliers' }}">Suppliers</a><a href="{{ url_for('users') }}" class="{{ 'on' if request.endpoint=='users' }}">Users</a>{% endif %}
+<a href="{{ url_for('export') }}">Download Excel</a>
+<div class="sp"></div><div class="who">Signed in as <b>{{ session.user_name }}</b><br><a href="{{ url_for('logout') }}" style="padding:0;color:#93c5fd">Log out</a></div></aside>{% endif %}
+<div class="wrap"><main>
+{% for cat, m in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}
+</main></div></body></html>
